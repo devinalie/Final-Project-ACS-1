@@ -136,10 +136,10 @@ st.sidebar.title("📌 Navigation Menu")
 menu = st.sidebar.radio(
     "Select Menu:",
     [
-        "Menu 1 - Team",
-        "Menu 2 - Graph Visualization",
-        "Menu 3 - Java Island Shortest Path",
-        "Menu 4 - GNN Visualization"
+        "Team",
+        "Graph Visualization",
+        "Java Island Shortest Path",
+        "GNN Visualization"
     ]
 )
 
