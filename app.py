@@ -219,7 +219,7 @@ if menu == "Team":
 # ==============================================================================
 # MENU 2 - GRAPH VISUALIZATION
 # ==============================================================================
-elif menu == "Menu 2 - Graph Visualization":
+elif menu == "Graph Visualization":
     st.title("🕸️ Menu 2 - Graph Visualization & Matrix Representation")
     st.info("🔗 **Connected Graph:** Any graph updated here is saved and automatically used in **Menu 4 (GNN Visualization)**.")
 
@@ -344,7 +344,7 @@ elif menu == "Menu 2 - Graph Visualization":
 # ==============================================================================
 # MENU 3 - JAVA ISLAND SHORTEST PATH
 # ==============================================================================
-elif menu == "Menu 3 - Java Island Shortest Path":
+elif menu == "Java Island Shortest Path":
     st.title("🗺️ Menu 3 - Shortest Distance Between Two Cities in Java Island")
     st.write("Customize cities and road connections across Java Island, then compute the shortest route using **Dijkstra's Algorithm**.")
 
@@ -461,7 +461,7 @@ elif menu == "Menu 3 - Java Island Shortest Path":
 # MENU 4 - GNN VISUALIZATION
 # ==============================================================================
 else:
-    st.title("🧠 Menu 4 - Graph Neural Network (GNN) Visualization")
+    st.title("Graph Neural Network (GNN) Visualization")
     st.write("Interactive demonstration of **Message Passing** and **Neighborhood Aggregation** using the graph from **Menu 2**.")
 
     col_ctrl, col_gnn = st.columns([1, 1.35], gap="large")
