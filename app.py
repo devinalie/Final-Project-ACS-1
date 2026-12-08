@@ -183,7 +183,7 @@ if menu.startswith("Menu 1"):
         {
             "name": "TESSA AFIKA ANANTASYA",
             "nim": "Student ID: 021202600033",
-            "photo": "IMG-20261208-WA00011.jpg",
+            "photo": "IMG-20261208-WA0011.jpg",
             "role": "💻 Back-End & Graph Visualization Developer",
             "contributions": [
                 "Implemented Menu 2 (Interactive Graph & Dijkstra Visualizer)",
