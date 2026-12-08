@@ -91,7 +91,7 @@ if menu == "Menu 1 — Team":
     <div class="hero-box">
         <h1 style="margin-bottom: 8px;">🕸️ GRAPH & GNN INTERACTIVE EXPLORER</h1>
         <p style="font-size: 18px; margin-bottom: 4px;"><strong>Discrete Mathematics Final Project</strong></p>
-        <p style="font-size: 16px; opacity: 0.9;">Group Name: <strong>Group 1 — Discrete Innovators</strong></p>
+        <p style="font-size: 16px; opacity: 0.9;">Group Name: <strong>Group 1 — Discrete Math</strong></p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -100,8 +100,8 @@ if menu == "Menu 1 — Team":
     # Silakan ubah Nama Lengkap, NIM, nama file foto, Role, dan Kontribusi sesuai kelompok kalian
     team = [
         {
-            "name": "NAMA LENGKAP ANGGOTA 1",
-            "nim": "Student ID: 02120250001",
+            "name": "DEVINA LIE",
+            "nim": "Student ID: 021202600003",
             "photo": "foto1.jpg",
             "role": "🚀 DevOps & Project Manager / Team Leader",
             "contributions": [
@@ -111,8 +111,8 @@ if menu == "Menu 1 — Team":
             ]
         },
         {
-            "name": "NAMA LENGKAP ANGGOTA 2",
-            "nim": "Student ID: 02120250002",
+            "name": "IDA AYU ANNASTASHYA PUTRI",
+            "nim": "Student ID: 021202600014",
             "photo": "foto2.jpg",
             "role": "🧪 Quality Assurance (QA) & Algorithm Analyst",
             "contributions": [
@@ -122,8 +122,8 @@ if menu == "Menu 1 — Team":
             ]
         },
         {
-            "name": "NAMA LENGKAP ANGGOTA 3",
-            "nim": "Student ID: 02120250003",
+            "name": "TESSA AFIKA ANANTASYA",
+            "nim": "Student ID: 021202600033",
             "photo": "foto3.jpg",
             "role": "💻 Back-End & Graph Visualization Developer",
             "contributions": [
