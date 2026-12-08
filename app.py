@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -66,7 +67,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==============================================================================
-# INITIALIZE SHARED STATE FOR MENU 2 & MENU 4
+# SHARED STATE (MENU 2 <-> MENU 4 & CUSTOM JAVA MAP)
 # ==============================================================================
 if "graph_vertices" not in st.session_state:
     st.session_state.graph_vertices = "A, B, C, D, E"
@@ -77,9 +78,6 @@ if "graph_directed" not in st.session_state:
 if "graph_weighted" not in st.session_state:
     st.session_state.graph_weighted = True
 
-# ==============================================================================
-# INITIALIZE CUSTOMIZABLE JAVA CITIES & ROADS FOR MENU 3
-# ==============================================================================
 if "java_cities" not in st.session_state:
     st.session_state.java_cities = {
         "Serang": (106.15, -6.12),
@@ -146,7 +144,7 @@ menu = st.sidebar.radio(
 # ==============================================================================
 # MENU 1 - TEAM
 # ==============================================================================
-if menu.startswith("Menu 1"):
+if menu == "Team":
     st.markdown("""
     <div class="hero-box">
         <h1 style="margin-bottom: 8px;">🕸️ GRAPH & GNN INTERACTIVE EXPLORER</h1>
@@ -196,7 +194,13 @@ if menu.startswith("Menu 1"):
     cols = st.columns(3, gap="large")
     for idx, member in enumerate(team):
         with cols[idx]:
-            st.image(member["photo"], use_container_width=True)
+            if os.path.exists(member["photo"]):
+                st.image(member["photo"], use_container_width=True)
+            else:
+                fallback_url = f"https://api.dicebear.com/7.x/initials/png?seed={member['name'].replace(' ', '%20')}&size=400"
+                st.image(fallback_url, use_container_width=True)
+                st.caption(f"⚠️ Upload `{member['photo']}` to GitHub to show real photo.")
+
             contrib_html = "".join([f"<li>{item}</li>" for item in member["contributions"]])
             st.markdown(f"""
             <div class="team-card">
@@ -215,7 +219,7 @@ if menu.startswith("Menu 1"):
 # ==============================================================================
 # MENU 2 - GRAPH VISUALIZATION
 # ==============================================================================
-elif menu.startswith("Menu 2"):
+elif menu == "Menu 2 - Graph Visualization":
     st.title("🕸️ Menu 2 - Graph Visualization & Matrix Representation")
     st.info("🔗 **Connected Graph:** Any graph updated here is saved and automatically used in **Menu 4 (GNN Visualization)**.")
 
@@ -237,15 +241,13 @@ elif menu.startswith("Menu 2"):
                 value=st.session_state.graph_edges,
                 height=160
             )
-            submitted = st.form_submit_button("🔄 Update & Sync Graph", type="primary", use_container_width=True)
-            if submitted:
+            if st.form_submit_button("🔄 Update & Sync Graph", type="primary", use_container_width=True):
                 st.session_state.graph_directed = g_dir
                 st.session_state.graph_weighted = g_weighted
                 st.session_state.graph_vertices = v_input
                 st.session_state.graph_edges = e_input
                 st.rerun()
 
-    # Build Graph from session_state
     graph_type = st.session_state.graph_directed
     is_weighted = st.session_state.graph_weighted
     vertices = [v.strip() for v in st.session_state.graph_vertices.split(",") if v.strip()]
@@ -335,18 +337,17 @@ elif menu.startswith("Menu 2"):
                 st.write("**4. Laplacian Matrix ($L = D - A$)**")
                 st.dataframe(pd.DataFrame(lap_mat, index=node_list, columns=node_list), use_container_width=True)
         else:
-            st.info("ℹ️ Switch to **Undirected** and uncheck **Use Edge Weights** then click **Update & Sync Graph** to view all 4 matrices (Adjacency, Degree, Incidence, and Laplacian).")
+            st.info("ℹ️ Switch to **Undirected** and uncheck **Use Edge Weights** then click **Update & Sync Graph** to view all 4 matrices.")
             adj_mat = nx.to_numpy_array(G, nodelist=node_list, weight="weight" if is_weighted else None)
             st.dataframe(pd.DataFrame(adj_mat, index=node_list, columns=node_list), use_container_width=True)
 
 # ==============================================================================
-# MENU 3 - JAVA ISLAND SHORTEST PATH (DIRECTLY CUSTOMIZABLE)
+# MENU 3 - JAVA ISLAND SHORTEST PATH
 # ==============================================================================
-elif menu.startswith("Menu 3"):
+elif menu == "Menu 3 - Java Island Shortest Path":
     st.title("🗺️ Menu 3 - Shortest Distance Between Two Cities in Java Island")
-    st.write("Add or customize cities and road connections across Java Island, then compute the shortest path from start to destination using **Dijkstra's Algorithm**.")
+    st.write("Customize cities and road connections across Java Island, then compute the shortest route using **Dijkstra's Algorithm**.")
 
-    # Direct Interactive Customizer (Always Visible)
     st.subheader("🛠️ Step 1: Customize Cities & Roads (Optional)")
     cust_col1, cust_col2, cust_col3 = st.columns([1, 1.2, 0.8], gap="medium")
 
@@ -360,7 +361,6 @@ elif menu.startswith("Menu 3"):
             if st.form_submit_button("Add City", use_container_width=True):
                 if new_city.strip():
                     st.session_state.java_cities[new_city.strip()] = (new_lon, new_lat)
-                    st.success(f"Added city: {new_city.strip()}")
                     st.rerun()
 
     with cust_col2:
@@ -373,7 +373,6 @@ elif menu.startswith("Menu 3"):
             road_dist = st.number_input("Distance (km):", min_value=1, value=50, step=5)
             if st.form_submit_button("Add / Update Road", use_container_width=True):
                 if road_from != road_to:
-                    # Update existing road if present, otherwise append
                     updated = False
                     new_roads = []
                     for u, v, d in st.session_state.java_roads:
@@ -385,20 +384,18 @@ elif menu.startswith("Menu 3"):
                     if not updated:
                         new_roads.append((road_from, road_to, road_dist))
                     st.session_state.java_roads = new_roads
-                    st.success(f"Saved road: {road_from} ↔ {road_to} ({road_dist} km)")
                     st.rerun()
 
     with cust_col3:
         st.write("**🧹 Manage Network**")
-        if st.button("Clear All Roads (Start Empty)", use_container_width=True):
+        if st.button("Clear All Roads", use_container_width=True):
             st.session_state.java_roads = []
             st.rerun()
-        if st.button("Reset to Default Java Map", use_container_width=True):
+        if st.button("Reset Default Map", use_container_width=True):
             del st.session_state.java_cities
             del st.session_state.java_roads
             st.rerun()
 
-    # Build Java Graph
     G_java = nx.Graph()
     for city, coord in st.session_state.java_cities.items():
         G_java.add_node(city, pos=coord)
@@ -458,12 +455,12 @@ elif menu.startswith("Menu 3"):
                 else:
                     st.info("Origin and destination cities are the same (0 km).")
         except nx.NetworkXNoPath:
-            st.warning(f"No road connection exists yet between **{origin_city}** and **{dest_city}**. Use **Add / Update Road Connection** above to link them!")
+            st.warning(f"No road connection exists yet between **{origin_city}** and **{dest_city}**.")
 
 # ==============================================================================
-# MENU 4 - GNN VISUALIZATION (CONNECTED TO MENU 2)
+# MENU 4 - GNN VISUALIZATION
 # ==============================================================================
-elif menu.startswith("Menu 4"):
+else:
     st.title("🧠 Menu 4 - Graph Neural Network (GNN) Visualization")
     st.write("Interactive demonstration of **Message Passing** and **Neighborhood Aggregation** using the graph from **Menu 2**.")
 
