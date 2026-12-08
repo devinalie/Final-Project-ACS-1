@@ -102,7 +102,7 @@ if menu == "Menu 1 — Team":
         {
             "name": "DEVINA LIE",
             "nim": "Student ID: 021202600003",
-            "photo": "foto1.jpg",
+            "photo": "IMG-20261208-WA0009.jpg",
             "role": "🚀 DevOps & Project Manager / Team Leader",
             "contributions": [
                 "Led the team and coordinated project milestones",
@@ -113,7 +113,7 @@ if menu == "Menu 1 — Team":
         {
             "name": "IDA AYU ANNASTASHYA PUTRI",
             "nim": "Student ID: 021202600014",
-            "photo": "foto2.jpg",
+            "photo": "IMG-20261208-WA0008.jpg",
             "role": "🧪 Quality Assurance (QA) & Algorithm Analyst",
             "contributions": [
                 "Developed Menu 3 (Java Island Shortest Path with Dijkstra)",
@@ -124,7 +124,7 @@ if menu == "Menu 1 — Team":
         {
             "name": "TESSA AFIKA ANANTASYA",
             "nim": "Student ID: 021202600033",
-            "photo": "foto3.jpg",
+            "photo": "IMG-20261208-WA0011.jpg",
             "role": "💻 Back-End & Graph Visualization Developer",
             "contributions": [
                 "Implemented Menu 2 (Interactive Graph & Dijkstra Visualizer)",
