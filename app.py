@@ -10,7 +10,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Custom CSS untuk Tampilan Modern & Kartu Tim
+# Custom CSS for Modern UI & Team Member Cards
 st.markdown("""
 <style>
     .hero-box {
@@ -38,7 +38,7 @@ st.markdown("""
         box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
     }
     .member-name {
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 800;
         color: #0f172a;
         margin-bottom: 4px;
@@ -71,15 +71,29 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# ==============================================================================
+# SHARED GRAPH STATE ACROSS MENUS (Menu 2 <-> Menu 4)
+# ==============================================================================
+if "shared_vertices" not in st.session_state:
+    st.session_state.shared_vertices = "A, B, C, D, E"
+if "shared_edges_weighted" not in st.session_state:
+    st.session_state.shared_edges_weighted = "A-B-4\nA-C-2\nB-C-1\nB-D-5\nC-D-8\nC-E-10\nD-E-2"
+if "shared_edges_unweighted" not in st.session_state:
+    st.session_state.shared_edges_unweighted = "A-B\nA-C\nB-C\nB-D\nC-E\nD-E"
+if "shared_directed" not in st.session_state:
+    st.session_state.shared_directed = "Undirected"
+if "shared_weighted" not in st.session_state:
+    st.session_state.shared_weighted = True
+
 # Sidebar Navigation (4 Required Menus)
 st.sidebar.title("📌 Navigation Menu")
 menu = st.sidebar.radio(
     "Select Menu:",
     [
-        "Menu 1 — Team",
-        "Menu 2 — Graph Visualization",
-        "Menu 3 — Java Island Shortest Path",
-        "Menu 4 — GNN Visualization"
+        "Team",
+        "Graph Visualization",
+        "Java Island Shortest Path",
+        "GNN Visualization"
     ]
 )
 
@@ -91,13 +105,13 @@ if menu == "Menu 1 — Team":
     <div class="hero-box">
         <h1 style="margin-bottom: 8px;">🕸️ GRAPH & GNN INTERACTIVE EXPLORER</h1>
         <p style="font-size: 18px; margin-bottom: 4px;"><strong>Discrete Mathematics Final Project</strong></p>
-        <p style="font-size: 16px; opacity: 0.9;">Group Name: <strong>Group 1 — Discrete Math</strong></p>
+        <p style="font-size: 16px; opacity: 0.9;">Group Name: <strong>Group 1 — Discrete Innovators</strong></p>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("<h2 style='text-align: center; font-weight: 800; margin-bottom: 24px;'>TEAM MEMBER PROFILES</h2>", unsafe_allow_html=True)
 
-    # Silakan ubah Nama Lengkap, NIM, nama file foto, Role, dan Kontribusi sesuai kelompok kalian
+    # Make sure photo1.jpg, photo2.jpg, and photo3.jpg match your uploaded filenames in GitHub
     team = [
         {
             "name": "DEVINA LIE",
@@ -116,7 +130,7 @@ if menu == "Menu 1 — Team":
             "photo": "IMG-20261208-WA0008.jpg",
             "role": "🧪 Quality Assurance (QA) & Algorithm Analyst",
             "contributions": [
-                "Developed Menu 3 (Java Island Shortest Path with Dijkstra)",
+                "Developed Menu 3 (Customizable Java Island Shortest Path)",
                 "Verified graph matrices (Adjacency, Degree, Incidence, Laplacian)",
                 "Conducted test cases and compiled project documentation"
             ]
@@ -128,7 +142,7 @@ if menu == "Menu 1 — Team":
             "role": "💻 Back-End & Graph Visualization Developer",
             "contributions": [
                 "Implemented Menu 2 (Interactive Graph & Dijkstra Visualizer)",
-                "Built Menu 4 (Graph Neural Network Message Passing demo)",
+                "Built Menu 4 (Connected GNN Message Passing demo)",
                 "Handled NetworkX, NumPy, and Matplotlib rendering"
             ]
         }
@@ -154,26 +168,40 @@ if menu == "Menu 1 — Team":
             """, unsafe_allow_html=True)
 
 # ==============================================================================
-# MENU 2 — GRAPH VISUALIZATION
+# MENU 2 — GRAPH VISUALIZATION (SYNCED WITH MENU 4)
 # ==============================================================================
 elif menu == "Menu 2 — Graph Visualization":
     st.title("🕸️ Menu 2 — Graph Visualization & Matrix Representation")
-    st.write("Define vertices and edges, explore graph matrices, and find the shortest path using **Dijkstra's Algorithm**.")
+    st.info("🔗 **Connected Graph:** Any vertices and edges you configure here are automatically synchronized with **Menu 4 (GNN Visualization)**!")
 
     col_cfg, col_vis = st.columns([1, 1.35], gap="large")
 
     with col_cfg:
         st.subheader("⚙️ Graph Configuration")
-        graph_type = st.radio("Graph Direction:", ["Undirected", "Directed"], horizontal=True)
-        is_weighted = st.checkbox("Use Edge Weights (Nonnegative)", value=True)
+        graph_type = st.radio(
+            "Graph Direction:",
+            ["Undirected", "Directed"],
+            index=0 if st.session_state.shared_directed == "Undirected" else 1,
+            horizontal=True
+        )
+        st.session_state.shared_directed = graph_type
 
-        vertices_input = st.text_input("Vertices (comma-separated):", value="A, B, C, D, E")
-        default_edges = "A-B-4\nA-C-2\nB-C-1\nB-D-5\nC-D-8\nC-E-10\nD-E-2" if is_weighted else "A-B\nA-C\nB-C\nB-D\nC-E\nD-E"
+        is_weighted = st.checkbox("Use Edge Weights (Nonnegative)", value=st.session_state.shared_weighted)
+        st.session_state.shared_weighted = is_weighted
+
+        vertices_input = st.text_input("Vertices (comma-separated):", value=st.session_state.shared_vertices)
+        st.session_state.shared_vertices = vertices_input
+
+        current_edges_default = st.session_state.shared_edges_weighted if is_weighted else st.session_state.shared_edges_unweighted
         edges_input = st.text_area(
             "Edges (one per line: `U-V-Weight` if weighted, or `U-V` if unweighted):",
-            value=default_edges,
+            value=current_edges_default,
             height=160
         )
+        if is_weighted:
+            st.session_state.shared_edges_weighted = edges_input
+        else:
+            st.session_state.shared_edges_unweighted = edges_input
 
     vertices = [v.strip() for v in vertices_input.split(",") if v.strip()]
     G = nx.DiGraph() if graph_type == "Directed" else nx.Graph()
@@ -215,7 +243,6 @@ elif menu == "Menu 2 — Graph Visualization":
     node_list = list(G.nodes())
     shortest_path = []
     shortest_edges = []
-    total_dist = None
 
     with col_cfg:
         st.divider()
@@ -250,7 +277,6 @@ elif menu == "Menu 2 — Graph Visualization":
             nx.draw_networkx_nodes(G, pos, ax=ax, node_color=node_colors, node_size=1300)
             nx.draw_networkx_labels(G, pos, ax=ax, font_color="white", font_weight="bold", font_size=12)
 
-            # Gambar semua edges
             nx.draw_networkx_edges(
                 G, pos, ax=ax,
                 edge_color="#94a3b8",
@@ -259,7 +285,6 @@ elif menu == "Menu 2 — Graph Visualization":
                 arrowsize=20
             )
 
-            # Sorot edges pada shortest path jika ada
             if shortest_edges:
                 nx.draw_networkx_edges(
                     G, pos, ax=ax,
@@ -270,7 +295,6 @@ elif menu == "Menu 2 — Graph Visualization":
                     arrowsize=22
                 )
 
-            # Label bobot edge jika weighted
             if is_weighted:
                 edge_labels = nx.get_edge_attributes(G, "weight")
                 nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels, ax=ax, font_size=11, font_weight="bold")
@@ -279,7 +303,6 @@ elif menu == "Menu 2 — Graph Visualization":
             ax.axis("off")
             st.pyplot(fig)
 
-    # Bagian Matriks (Adjacency, Degree, Incidence, Laplacian)
     if len(node_list) > 0:
         st.divider()
         st.subheader("📊 Graph Matrices")
@@ -313,125 +336,172 @@ elif menu == "Menu 2 — Graph Visualization":
             st.dataframe(pd.DataFrame(adj_mat, index=node_list, columns=node_list), use_container_width=True)
 
 # ==============================================================================
-# MENU 3 — SHORTEST DISTANCE BETWEEN TWO CITIES IN JAVA ISLAND
+# MENU 3 — SHORTEST DISTANCE BETWEEN TWO CITIES IN JAVA ISLAND (CUSTOMIZABLE)
 # ==============================================================================
 elif menu == "Menu 3 — Java Island Shortest Path":
     st.title("🗺️ Menu 3 — Shortest Distance Between Two Cities in Java Island")
-    st.write("Select a departure city and destination city in Java Island to compute the optimal route and distance (km) using **Dijkstra's Algorithm**.")
+    st.write("Customize cities and road connections across Java Island, then compute the shortest path from origin to destination using **Dijkstra's Algorithm**.")
 
-    # Koordinat (Longitude, Latitude) untuk tata letak peta Pulau Jawa yang realistis
-    city_coords = {
-        "Serang": (106.15, -6.12),
-        "Jakarta": (106.85, -6.20),
-        "Bogor": (106.80, -6.60),
-        "Cirebon": (108.55, -6.73),
-        "Bandung": (107.61, -6.91),
-        "Tegal": (109.13, -6.87),
-        "Purwokerto": (109.24, -7.42),
-        "Semarang": (110.42, -6.97),
-        "Yogyakarta": (110.37, -7.79),
-        "Surakarta": (110.82, -7.57),
-        "Madiun": (111.52, -7.63),
-        "Kediri": (112.01, -7.82),
-        "Surabaya": (112.75, -7.25),
-        "Malang": (112.63, -7.98),
-        "Probolinggo": (113.21, -7.75),
-        "Banyuwangi": (114.37, -8.21)
-    }
+    default_cities_text = (
+        "Serang, 106.15, -6.12\n"
+        "Jakarta, 106.85, -6.20\n"
+        "Bogor, 106.80, -6.60\n"
+        "Cikarang, 107.15, -6.26\n"
+        "Karawang, 107.30, -6.30\n"
+        "Bandung, 107.61, -6.91\n"
+        "Cirebon, 108.55, -6.73\n"
+        "Tegal, 109.13, -6.87\n"
+        "Purwokerto, 109.24, -7.42\n"
+        "Semarang, 110.42, -6.97\n"
+        "Yogyakarta, 110.37, -7.79\n"
+        "Surakarta, 110.82, -7.57\n"
+        "Madiun, 111.52, -7.63\n"
+        "Kediri, 112.01, -7.82\n"
+        "Surabaya, 112.75, -7.25\n"
+        "Malang, 112.63, -7.98\n"
+        "Probolinggo, 113.21, -7.75\n"
+        "Banyuwangi, 114.37, -8.21"
+    )
 
-    # Koneksi jalan antar kota & estimasi jarak (km)
-    java_roads = [
-        ("Serang", "Jakarta", 88),
-        ("Jakarta", "Bogor", 56),
-        ("Jakarta", "Cirebon", 218),
-        ("Bogor", "Bandung", 122),
-        ("Bandung", "Cirebon", 130),
-        ("Bandung", "Purwokerto", 215),
-        ("Cirebon", "Tegal", 73),
-        ("Tegal", "Purwokerto", 104),
-        ("Tegal", "Semarang", 162),
-        ("Purwokerto", "Yogyakarta", 168),
-        ("Semarang", "Yogyakarta", 128),
-        ("Semarang", "Surakarta", 105),
-        ("Yogyakarta", "Surakarta", 65),
-        ("Surakarta", "Madiun", 108),
-        ("Semarang", "Surabaya", 350),
-        ("Madiun", "Kediri", 75),
-        ("Madiun", "Surabaya", 165),
-        ("Kediri", "Malang", 105),
-        ("Surabaya", "Malang", 92),
-        ("Surabaya", "Probolinggo", 100),
-        ("Malang", "Probolinggo", 95),
-        ("Probolinggo", "Banyuwangi", 195)
-    ]
+    default_roads_text = (
+        "Serang - Jakarta - 88\n"
+        "Jakarta - Bogor - 56\n"
+        "Jakarta - Cikarang - 38\n"
+        "Cikarang - Karawang - 25\n"
+        "Karawang - Bandung - 95\n"
+        "Karawang - Cirebon - 160\n"
+        "Bogor - Bandung - 122\n"
+        "Bandung - Cirebon - 130\n"
+        "Bandung - Purwokerto - 215\n"
+        "Cirebon - Tegal - 73\n"
+        "Tegal - Purwokerto - 104\n"
+        "Tegal - Semarang - 162\n"
+        "Purwokerto - Yogyakarta - 168\n"
+        "Semarang - Yogyakarta - 128\n"
+        "Semarang - Surakarta - 105\n"
+        "Yogyakarta - Surakarta - 65\n"
+        "Surakarta - Madiun - 108\n"
+        "Semarang - Surabaya - 350\n"
+        "Madiun - Kediri - 75\n"
+        "Madiun - Surabaya - 165\n"
+        "Kediri - Malang - 105\n"
+        "Surabaya - Malang - 92\n"
+        "Surabaya - Probolinggo - 100\n"
+        "Malang - Probolinggo - 95\n"
+        "Probolinggo - Banyuwangi - 195"
+    )
+
+    with st.expander("🛠️ Customize Java Island Cities & Road Network (Add / Edit / Remove)", expanded=False):
+        st.caption("Edit the lists below to add new cities in Java, adjust coordinates, or modify road distances (km).")
+        cust_c1, cust_c2 = st.columns(2)
+        with cust_c1:
+            cities_raw = st.text_area(
+                "Cities (`City Name, Longitude, Latitude`):",
+                value=default_cities_text,
+                height=220
+            )
+        with cust_c2:
+            roads_raw = st.text_area(
+                "Road Connections (`City A - City B - Distance_km`):",
+                value=default_roads_text,
+                height=220
+            )
+
+    city_coords = {}
+    for line in cities_raw.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) >= 3 and parts[0]:
+            try:
+                lon = float(parts[1])
+                lat = float(parts[2])
+                city_coords[parts[0]] = (lon, lat)
+            except ValueError:
+                pass
+        elif len(parts) == 1 and parts[0]:
+            city_coords[parts[0]] = (110.0 + len(city_coords) * 0.2, -7.2)
 
     G_java = nx.Graph()
     for city, coord in city_coords.items():
         G_java.add_node(city, pos=coord)
-    for u, v, dist in java_roads:
-        G_java.add_edge(u, v, weight=dist)
 
-    cities_sorted = sorted(list(city_coords.keys()))
-    c1, c2 = st.columns(2)
-    origin_city = c1.selectbox("🚩 Origin City (Kota Asal):", cities_sorted, index=cities_sorted.index("Jakarta"))
-    dest_city = c2.selectbox("🏁 Destination City (Kota Tujuan):", cities_sorted, index=cities_sorted.index("Surabaya"))
+    for line in roads_raw.splitlines():
+        parts = [p.strip() for p in line.split("-")]
+        if len(parts) == 3 and parts[0] and parts[1]:
+            try:
+                dist = float(parts[2])
+                if dist >= 0:
+                    dist_clean = int(dist) if dist.is_integer() else dist
+                    if parts[0] not in G_java:
+                        G_java.add_node(parts[0], pos=(110.0, -7.0))
+                    if parts[1] not in G_java:
+                        G_java.add_node(parts[1], pos=(110.5, -7.0))
+                    G_java.add_edge(parts[0], parts[1], weight=dist_clean)
+            except ValueError:
+                pass
 
-    path_cities = nx.dijkstra_path(G_java, origin_city, dest_city, weight="weight")
-    total_km = nx.dijkstra_path_length(G_java, origin_city, dest_city, weight="weight")
-    path_edges = list(zip(path_cities, path_cities[1:]))
+    cities_sorted = sorted(list(G_java.nodes()))
+    if len(cities_sorted) < 2:
+        st.error("Please define at least 2 cities in the network.")
+    else:
+        default_orig_idx = cities_sorted.index("Jakarta") if "Jakarta" in cities_sorted else 0
+        default_dest_idx = cities_sorted.index("Surabaya") if "Surabaya" in cities_sorted else len(cities_sorted) - 1
 
-    # Tampilkan Hasil Rute & Jarak
-    res_c1, res_c2 = st.columns([1.6, 1])
-    res_c1.success(f"**Shortest Route:** {' ➔ '.join(path_cities)}")
-    res_c2.metric("Total Shortest Distance", f"{total_km} km")
+        c1, c2 = st.columns(2)
+        origin_city = c1.selectbox("🚩 Origin City (Start):", cities_sorted, index=default_orig_idx)
+        dest_city = c2.selectbox("🏁 Destination City (End):", cities_sorted, index=default_dest_idx)
 
-    # Rincian segmen perjalanan
-    segment_rows = []
-    cum_dist = 0
-    for u, v in path_edges:
-        d = G_java[u][v]["weight"]
-        cum_dist += d
-        segment_rows.append({"From": u, "To": v, "Segment Distance (km)": d, "Cumulative (km)": cum_dist})
+        try:
+            path_cities = nx.dijkstra_path(G_java, origin_city, dest_city, weight="weight")
+            total_km = nx.dijkstra_path_length(G_java, origin_city, dest_city, weight="weight")
+            path_edges = list(zip(path_cities, path_cities[1:]))
 
-    col_map, col_seg = st.columns([1.5, 1], gap="large")
-    with col_map:
-        fig, ax = plt.subplots(figsize=(10, 4.8))
-        pos = nx.get_node_attributes(G_java, "pos")
+            res_c1, res_c2 = st.columns([1.6, 1])
+            res_c1.success(f"**Shortest Route:** {' ➔ '.join(path_cities)}")
+            res_c2.metric("Total Shortest Distance", f"{total_km} km")
 
-        # Gambar semua jalan & kota
-        nx.draw_networkx_edges(G_java, pos, ax=ax, edge_color="#cbd5e1", width=2)
-        node_colors = [
-            "#16a34a" if n == origin_city else ("#ef4444" if n == dest_city else ("#f97316" if n in path_cities else "#1e3a8a"))
-            for n in G_java.nodes()
-        ]
-        nx.draw_networkx_nodes(G_java, pos, ax=ax, node_color=node_colors, node_size=450)
+            segment_rows = []
+            cum_dist = 0
+            for u, v in path_edges:
+                d = G_java[u][v]["weight"]
+                cum_dist += d
+                segment_rows.append({"From": u, "To": v, "Segment Distance (km)": d, "Cumulative (km)": cum_dist})
 
-        # Sorot rute terpendek
-        nx.draw_networkx_edges(G_java, pos, ax=ax, edgelist=path_edges, edge_color="#ef4444", width=4)
+            col_map, col_seg = st.columns([1.5, 1], gap="large")
+            with col_map:
+                fig, ax = plt.subplots(figsize=(10, 4.8))
+                pos = nx.get_node_attributes(G_java, "pos")
 
-        # Label nama kota sedikit di atas titik
-        label_pos = {k: (v[0], v[1] + 0.11) for k, v in pos.items()}
-        nx.draw_networkx_labels(G_java, label_pos, ax=ax, font_size=8.5, font_weight="bold")
+                nx.draw_networkx_edges(G_java, pos, ax=ax, edge_color="#cbd5e1", width=2)
+                node_colors = [
+                    "#16a34a" if n == origin_city else ("#ef4444" if n == dest_city else ("#f97316" if n in path_cities else "#1e3a8a"))
+                    for n in G_java.nodes()
+                ]
+                nx.draw_networkx_nodes(G_java, pos, ax=ax, node_color=node_colors, node_size=450)
+                nx.draw_networkx_edges(G_java, pos, ax=ax, edgelist=path_edges, edge_color="#ef4444", width=4)
 
-        # Label jarak km di setiap ruas jalan
-        edge_labels = nx.get_edge_attributes(G_java, "weight")
-        nx.draw_networkx_edge_labels(G_java, pos, edge_labels=edge_labels, ax=ax, font_size=7.5)
+                label_pos = {k: (v[0], v[1] + 0.11) for k, v in pos.items()}
+                nx.draw_networkx_labels(G_java, label_pos, ax=ax, font_size=8.5, font_weight="bold")
 
-        ax.set_title("Java Island Road Network & Dijkstra Shortest Path (km)", fontsize=12, fontweight="bold")
-        ax.set_xlabel("Longitude (°E)")
-        ax.set_ylabel("Latitude (°S)")
-        ax.grid(True, linestyle="--", alpha=0.3)
-        st.pyplot(fig)
+                edge_labels = nx.get_edge_attributes(G_java, "weight")
+                nx.draw_networkx_edge_labels(G_java, pos, edge_labels=edge_labels, ax=ax, font_size=7.5)
 
-    with col_seg:
-        st.subheader("📋 Route Breakdown")
-        if segment_rows:
-            st.dataframe(pd.DataFrame(segment_rows), use_container_width=True, hide_index=True)
-        else:
-            st.info("Origin and destination cities are the same (0 km).")
+                ax.set_title("Java Island Road Network & Dijkstra Shortest Path (km)", fontsize=12, fontweight="bold")
+                ax.set_xlabel("Longitude (°E)")
+                ax.set_ylabel("Latitude (°S)")
+                ax.grid(True, linestyle="--", alpha=0.3)
+                st.pyplot(fig)
+
+            with col_seg:
+                st.subheader("📋 Route Breakdown")
+                if segment_rows:
+                    st.dataframe(pd.DataFrame(segment_rows), use_container_width=True, hide_index=True)
+                else:
+                    st.info("Origin and destination cities are the same (0 km).")
+        except nx.NetworkXNoPath:
+            st.error(f"No road path connects **{origin_city}** to **{dest_city}**. Add a connecting road in the customizer above.")
 
 # ==============================================================================
-# MENU 4 — GRAPH NEURAL NETWORK (GNN) VISUALIZATION
+# MENU 4 — GRAPH NEURAL NETWORK (GNN) VISUALIZATION (SYNCED WITH MENU 2)
 # ==============================================================================
 else:
     st.title("🧠 Menu 4 — Graph Neural Network (GNN) Visualization")
@@ -442,33 +512,45 @@ else:
     col_ctrl, col_gnn = st.columns([1, 1.35], gap="large")
 
     with col_ctrl:
-        st.subheader("⚙️ GNN Parameters")
-        num_features = st.slider("Number of Node Features (Dimension):", min_value=1, max_value=3, value=2)
-
-        nodes_gnn = ["Node 0", "Node 1", "Node 2", "Node 3", "Node 4"]
-        edges_gnn = [
-            ("Node 0", "Node 1"),
-            ("Node 0", "Node 2"),
-            ("Node 1", "Node 2"),
-            ("Node 1", "Node 3"),
-            ("Node 2", "Node 4"),
-            ("Node 3", "Node 4")
-        ]
+        st.subheader("⚙️ GNN Parameters & Graph Source")
+        graph_source = st.radio(
+            "Graph Topology Source:",
+            ["Use Graph from Menu 2 (Connected)", "Use Default Sample Graph"],
+            index=0
+        )
 
         G_gnn = nx.Graph()
-        G_gnn.add_nodes_from(nodes_gnn)
-        G_gnn.add_edges_from(edges_gnn)
+        if graph_source == "Use Graph from Menu 2 (Connected)":
+            v_list = [v.strip() for v in st.session_state.shared_vertices.split(",") if v.strip()]
+            e_text = st.session_state.shared_edges_weighted if st.session_state.shared_weighted else st.session_state.shared_edges_unweighted
+            G_gnn.add_nodes_from(v_list)
+            for line in e_text.splitlines():
+                parts = [p.strip() for p in line.split("-")]
+                if len(parts) >= 2 and parts[0] and parts[1]:
+                    G_gnn.add_edge(parts[0], parts[1])
+            if len(G_gnn.nodes()) == 0:
+                G_gnn.add_nodes_from(["A", "B", "C"])
+                G_gnn.add_edges_from([("A", "B"), ("B", "C")])
+        else:
+            G_gnn.add_nodes_from(["Node 0", "Node 1", "Node 2", "Node 3", "Node 4"])
+            G_gnn.add_edges_from([
+                ("Node 0", "Node 1"),
+                ("Node 0", "Node 2"),
+                ("Node 1", "Node 2"),
+                ("Node 1", "Node 3"),
+                ("Node 2", "Node 4"),
+                ("Node 3", "Node 4")
+            ])
 
-        target_node = st.selectbox("Select Target Node to Inspect & Edit:", nodes_gnn, index=1)
+        nodes_gnn = list(G_gnn.nodes())
+        num_features = st.slider("Number of Node Features (Dimension):", min_value=1, max_value=3, value=2)
+        target_node = st.selectbox("Select Target Node to Inspect & Edit:", nodes_gnn, index=0)
 
-        # Fitur awal default untuk setiap node
-        base_features = {
-            "Node 0": [1.0, 0.0, 0.5],
-            "Node 1": [0.2, 0.8, 0.4],
-            "Node 2": [0.6, 0.4, 0.9],
-            "Node 3": [0.0, 1.0, 0.2],
-            "Node 4": [0.8, 0.2, 0.7]
-        }
+        # Generate deterministic initial features safely for ANY node names (prevents KeyError)
+        base_features = {}
+        for idx, node_name in enumerate(nodes_gnn):
+            rng = np.random.default_rng(seed=100 + idx)
+            base_features[node_name] = np.round(rng.uniform(0.1, 1.0, size=3), 2).tolist()
 
         st.write(f"**Edit Initial Features for {target_node}:**")
         edited_vals = []
@@ -478,14 +560,91 @@ else:
                 f"f{f_idx+1}",
                 value=float(base_features[target_node][f_idx]),
                 step=0.1,
-                key=f"gnn_feat_{target_node}_{f_idx}"
+                key=f"gnn_feat_{graph_source}_{target_node}_{f_idx}"
             )
             edited_vals.append(val)
 
-    # Susun matriks fitur Layer 0 (H^(0))
+    # Build Layer 0 feature matrix H^(0) safely using .get()
     H0 = {}
     for n in nodes_gnn:
         if n == target_node:
             H0[n] = np.array(edited_vals, dtype=float)
         else:
-            H0[n]
+            default_vec = base_features.get(n, [0.5, 0.5, 0.5])
+            H0[n] = np.array(default_vec[:num_features], dtype=float)
+
+    def gnn_layer_step(H_prev, graph):
+        H_next = {}
+        for node in graph.nodes():
+            neighbors = list(graph.neighbors(node))
+            group_vectors = [H_prev[node]] + [H_prev[nbr] for nbr in neighbors]
+            H_next[node] = np.round(np.mean(group_vectors, axis=0), 3)
+        return H_next
+
+    H1 = gnn_layer_step(H0, G_gnn)
+    H2 = gnn_layer_step(H1, G_gnn)
+
+    neighbors_of_target = list(G_gnn.neighbors(target_node))
+
+    with col_gnn:
+        st.subheader("🎨 Message Passing Graph")
+        fig, ax = plt.subplots(figsize=(7.5, 4.8))
+        pos = nx.spring_layout(G_gnn, seed=42)
+
+        node_colors = [
+            "#ef4444" if n == target_node else ("#f59e0b" if n in neighbors_of_target else "#3b82f6")
+            for n in G_gnn.nodes()
+        ]
+        nx.draw_networkx_nodes(G_gnn, pos, ax=ax, node_color=node_colors, node_size=1400)
+        nx.draw_networkx_labels(G_gnn, pos, ax=ax, font_color="white", font_weight="bold", font_size=10)
+
+        incoming_edges = [(nbr, target_node) for nbr in neighbors_of_target]
+        nx.draw_networkx_edges(G_gnn, pos, ax=ax, edge_color="#cbd5e1", width=2)
+        nx.draw_networkx_edges(G_gnn, pos, ax=ax, edgelist=incoming_edges, edge_color="#f59e0b", width=3.5)
+
+        feat_labels = {n: f"\n\nH¹={list(H1[n])}" for n in G_gnn.nodes()}
+        nx.draw_networkx_labels(G_gnn, pos, labels=feat_labels, ax=ax, font_size=8.5, font_color="#0f172a")
+
+        nbr_text = ", ".join(neighbors_of_target) if neighbors_of_target else "None"
+        ax.set_title(f"Red: Target ({target_node}) | Orange: 1-Hop Neighbors ({nbr_text})", fontsize=11, fontweight="bold")
+        ax.axis("off")
+        st.pyplot(fig)
+
+    st.divider()
+    st.subheader("📈 Node Feature Evolution Across GNN Layers")
+
+    table_rows = []
+    for n in nodes_gnn:
+        nbr_list = list(G_gnn.neighbors(n))
+        table_rows.append({
+            "Node": f"{n} (Target)" if n == target_node else (f"{n} (Neighbor)" if n in neighbors_of_target else n),
+            "Neighbors N(v)": ", ".join(nbr_list) if nbr_list else "None (Isolated)",
+            "Initial Features H⁽⁰⁾": str(list(np.round(H0[n], 3))),
+            "After Layer 1 H⁽¹⁾": str(list(H1[n])),
+            "After Layer 2 H⁽²⁾": str(list(H2[n]))
+        })
+    st.dataframe(pd.DataFrame(table_rows), use_container_width=True, hide_index=True)
+
+    st.subheader(f"🔍 Step-by-Step Aggregation for {target_node}")
+    nbr_display = ", ".join(neighbors_of_target) if neighbors_of_target else "None"
+    st.info(
+        f"**1-Hop Neighbors of {target_node}:** `{nbr_display}`\n\n"
+        f"- **Layer 0 (Initial):** $h_{{{target_node}}}^{{(0)}} = {list(np.round(H0[target_node], 3))}$\n"
+        f"- **Layer 1 (Mean of {target_node} & 1-hop neighbors):** $h_{{{target_node}}}^{{(1)}} = {list(H1[target_node])}$\n"
+        f"- **Layer 2 (Includes 2-hop neighborhood information):** $h_{{{target_node}}}^{{(2)}} = {list(H2[target_node])}$"
+    )
+
+    with st.expander("📖 Aggregation Rule & Assumptions Explanation", expanded=True):
+        st.markdown("""
+        **1. Neighborhood Mean Aggregation Rule (with Self-Loop):**
+        At each GNN layer $l$, every vertex $v$ updates its feature vector $h_v^{(l+1)}$ by taking the element-wise arithmetic mean of its own previous feature vector and the feature vectors of all adjacent vertices $u \\in \\mathcal{N}(v)$:
+        $$h_v^{(l+1)} = \\frac{1}{|\\mathcal{N}(v)| + 1} \\left( h_v^{(l)} + \\sum_{u \\in \\mathcal{N}(v)} h_u^{(l)} \\right)$$
+
+        **2. How Neighboring Nodes Influence Representations:**
+        - **Layer 1 ($H^{(1)}$):** Directly blends a node's initial features with its immediate (**1-hop**) neighbors. Changing the target node's initial features immediately shifts both its own representation and its neighbors' updated features.
+        - **Layer 2 ($H^{(2)}$):** Because neighbors already absorbed information from their own neighbors in Layer 1, applying a second aggregation layer propagates information from **2-hop** neighbors across the graph, smoothing node features across connected regions.
+
+        **3. Simplifying Assumptions:**
+        - **Identity Weight Matrix & Linear Activation:** To focus purely on topological message passing, learnable weight matrices $W^{(l)}$ are set to the identity matrix $I$ and nonlinear activation functions (such as ReLU) are omitted.
+        - **Undirected & Unweighted Topology:** Information flows symmetrically between connected nodes with equal importance during message passing.
+        """)
